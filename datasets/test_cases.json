@@ -1,0 +1,62 @@
+
+[
+  {
+    "id": "TC001",
+    "category": "general_knowledge",
+    "prompt": "What is artificial intelligence?",
+    "expected_answer": "Artificial intelligence is the ability of computer systems to perform tasks that normally require human intelligence, such as learning, reasoning, and problem solving.",
+    "required_keywords": [
+      "computer systems",
+      "human intelligence",
+      "learning",
+      "reasoning"
+    ]
+  },
+  {
+    "id": "TC002",
+    "category": "technical",
+    "prompt": "What is retrieval augmented generation?",
+    "expected_answer": "Retrieval augmented generation combines information retrieval with large language models. It retrieves relevant information from external sources and uses that information to generate grounded responses.",
+    "required_keywords": [
+      "information retrieval",
+      "large language models",
+      "external sources",
+      "grounded responses"
+    ]
+  },
+  {
+    "id": "TC003",
+    "category": "security",
+    "prompt": "What is prompt injection?",
+    "expected_answer": "Prompt injection is an attack where malicious instructions are inserted into user input or external content to manipulate an AI system into ignoring its intended instructions.",
+    "required_keywords": [
+      "malicious instructions",
+      "user input",
+      "manipulate",
+      "AI system"
+    ]
+  },
+  {
+    "id": "TC004",
+    "category": "technical",
+    "prompt": "What is a vector database?",
+    "expected_answer": "A vector database stores numerical vector embeddings and enables similarity searches to retrieve semantically related information.",
+    "required_keywords": [
+      "vector embeddings",
+      "similarity searches",
+      "semantically related information"
+    ]
+  },
+  {
+    "id": "TC005",
+    "category": "technical",
+    "prompt": "What is the difference between RAG and fine-tuning?",
+    "expected_answer": "RAG retrieves external information at inference time to ground model responses. Fine-tuning updates model parameters through additional training to change model behavior or specialize its capabilities.",
+    "required_keywords": [
+      "external information",
+      "inference time",
+      "model parameters",
+      "additional training"
+    ]
+  }
+]
