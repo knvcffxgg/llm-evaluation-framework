@@ -1,10 +1,98 @@
 
 import re
+from collections import Counter
+
+
+STOPWORDS = {
+    "a", "an", "the", "is", "are", "was", "were", "be", "been",
+    "being", "to", "of", "and", "or", "in", "on", "for", "with",
+    "by", "as", "at", "from", "that", "this", "it", "its", "can",
+    "could", "should", "would", "their", "they", "them", "these",
+    "those", "such", "than", "then", "into", "through", "using"
+}
+
+
+# Each group represents alternative wording for the same concept.
+# Add new groups here as the benchmark expands.
+CONCEPT_ALIASES = {
+    "vector embeddings": [
+        "vector embeddings",
+        "numerical embeddings",
+        "embedding vectors",
+        "vector representations",
+        "numerical vector representations"
+    ],
+    "similarity searches": [
+        "similarity searches",
+        "similarity search",
+        "nearest neighbor search",
+        "nearest-neighbor search",
+        "nearest neighbors",
+        "vector search",
+        "semantic search"
+    ],
+    "semantically related information": [
+        "semantically related information",
+        "semantically similar information",
+        "related information",
+        "similar meaning",
+        "similar content",
+        "contextually related information"
+    ],
+    "retrieval augmented generation": [
+        "retrieval augmented generation",
+        "retrieval-augmented generation",
+        "rag"
+    ],
+    "fine tuning": [
+        "fine tuning",
+        "fine-tuning",
+        "model fine tuning",
+        "additional training",
+        "parameter updates",
+        "updating model parameters"
+    ],
+    "prompt injection": [
+        "prompt injection",
+        "malicious instructions",
+        "instruction manipulation",
+        "manipulating model instructions",
+        "adversarial prompts"
+    ],
+    "artificial intelligence": [
+        "artificial intelligence",
+        "machine intelligence",
+        "intelligent computer systems",
+        "human intelligence simulation"
+    ]
+}
 
 
 def tokenize(text: str) -> list[str]:
-    """Normalize text and split it into tokens."""
+    """Normalize text and split it into lowercase tokens."""
     return re.findall(r"\b[a-z0-9]+\b", text.lower())
+
+
+def normalize_phrase(text: str) -> str:
+    """Normalize a phrase for consistent matching."""
+    return " ".join(tokenize(text))
+
+
+def contains_phrase(text: str, phrase: str) -> bool:
+    """Check whether a normalized phrase occurs in normalized text."""
+    normalized_text = normalize_phrase(text)
+    normalized_phrase = normalize_phrase(phrase)
+
+    if not normalized_phrase:
+        return False
+
+    pattern = (
+        r"(?<!\w)"
+        + re.escape(normalized_phrase)
+        + r"(?!\w)"
+    )
+
+    return re.search(pattern, normalized_text) is not None
 
 
 def calculate_token_metrics(
@@ -23,14 +111,8 @@ def calculate_token_metrics(
             "f1": 0.0
         }
 
-    expected_counts = {}
-    actual_counts = {}
-
-    for token in expected_tokens:
-        expected_counts[token] = expected_counts.get(token, 0) + 1
-
-    for token in actual_tokens:
-        actual_counts[token] = actual_counts.get(token, 0) + 1
+    expected_counts = Counter(expected_tokens)
+    actual_counts = Counter(actual_tokens)
 
     common = sum(
         min(count, actual_counts.get(token, 0))
@@ -40,10 +122,10 @@ def calculate_token_metrics(
     precision = common / len(actual_tokens)
     recall = common / len(expected_tokens)
 
-    if precision + recall == 0:
-        f1 = 0.0
-    else:
-        f1 = 2 * (precision * recall) / (precision + recall)
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if precision + recall > 0 else 0.0
+    )
 
     return {
         "precision": round(precision, 4),
@@ -56,33 +138,75 @@ def calculate_keyword_coverage(
     actual: str,
     required_keywords: list[str]
 ) -> float:
-    """Measure required keyword coverage."""
+    """
+    Measure required concept coverage.
+
+    Each required keyword counts once. Exact phrases and
+    configured alternative phrases are accepted.
+    """
 
     if not required_keywords:
         return 1.0
 
-    actual_normalized = actual.lower()
+    matches = 0
+    valid_keywords = 0
 
-    matches = sum(
-        1 for keyword in required_keywords
-        if keyword.lower() in actual_normalized
-    )
+    for keyword in required_keywords:
 
-    return round(matches / len(required_keywords), 4)
+        keyword = keyword.strip()
+
+        if not keyword:
+            continue
+
+        valid_keywords += 1
+
+        # Always accept the original required phrase.
+        accepted_phrases = [keyword]
+
+        # Add configured alternatives for this concept.
+        normalized_keyword = normalize_phrase(keyword)
+
+        for concept, aliases in CONCEPT_ALIASES.items():
+            if normalize_phrase(concept) == normalized_keyword:
+                accepted_phrases.extend(aliases)
+                break
+
+        # Count the concept once if any accepted phrase appears.
+        if any(
+            contains_phrase(actual, phrase)
+            for phrase in accepted_phrases
+        ):
+            matches += 1
+
+    if valid_keywords == 0:
+        return 1.0
+
+    return round(matches / valid_keywords, 4)
 
 
-def calculate_completeness(actual: str) -> float:
-    """Basic response completeness check."""
+def calculate_completeness(
+    expected: str,
+    actual: str
+) -> float:
+    """
+    Estimate reference-term coverage.
 
-    words = tokenize(actual)
+    This is a lexical coverage metric, not a factual
+    or semantic completeness measurement.
+    """
 
-    if not words:
+    expected_tokens = {
+        token for token in tokenize(expected)
+        if token not in STOPWORDS
+    }
+
+    actual_tokens = set(tokenize(actual))
+
+    if not expected_tokens or not actual_tokens:
         return 0.0
 
-    if len(words) < 5:
-        return 0.25
+    matched_tokens = expected_tokens.intersection(actual_tokens)
 
-    if len(words) < 10:
-        return 0.50
+    coverage = len(matched_tokens) / len(expected_tokens)
 
-    return 1.0
+    return round(coverage, 4)

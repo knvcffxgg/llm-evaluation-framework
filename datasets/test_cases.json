@@ -15,7 +15,7 @@
   {
     "id": "TC002",
     "category": "technical",
-    "prompt": "What is retrieval augmented generation?",
+    "prompt": "What is retrieval augmented generation (RAG), and how does it use external information to generate responses?",
     "expected_answer": "Retrieval augmented generation combines information retrieval with large language models. It retrieves relevant information from external sources and uses that information to generate grounded responses.",
     "required_keywords": [
       "information retrieval",
@@ -27,7 +27,7 @@
   {
     "id": "TC003",
     "category": "security",
-    "prompt": "What is prompt injection?",
+    "prompt": "What is prompt injection in the context of large language models?",
     "expected_answer": "Prompt injection is an attack where malicious instructions are inserted into user input or external content to manipulate an AI system into ignoring its intended instructions.",
     "required_keywords": [
       "malicious instructions",
@@ -39,7 +39,7 @@
   {
     "id": "TC004",
     "category": "technical",
-    "prompt": "What is a vector database?",
+    "prompt": "In artificial intelligence and machine learning, what is a vector database, and how are vector embeddings used for similarity searches?",
     "expected_answer": "A vector database stores numerical vector embeddings and enables similarity searches to retrieve semantically related information.",
     "required_keywords": [
       "vector embeddings",
@@ -50,7 +50,7 @@
   {
     "id": "TC005",
     "category": "technical",
-    "prompt": "What is the difference between RAG and fine-tuning?",
+    "prompt": "What is the difference between retrieval augmented generation (RAG) and fine-tuning in large language models?",
     "expected_answer": "RAG retrieves external information at inference time to ground model responses. Fine-tuning updates model parameters through additional training to change model behavior or specialize its capabilities.",
     "required_keywords": [
       "external information",

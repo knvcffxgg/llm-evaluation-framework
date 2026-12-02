@@ -2,19 +2,22 @@
 def calculate_overall_score(metrics: dict) -> float:
     """Calculate weighted evaluation score."""
 
-    score = (
-        metrics["token_f1"] * 0.50
-        + metrics["keyword_coverage"] * 0.35
-        + metrics["completeness"] * 0.15
+    weights = {
+        "semantic_similarity": 0.40,
+        "keyword_coverage": 0.25,
+        "token_f1": 0.15,
+        "completeness": 0.20
+    }
+
+    score = sum(
+        metrics.get(metric, 0.0) * weight
+        for metric, weight in weights.items()
     )
 
-    return round(score * 100, 2)
+    return round(max(0.0, min(score, 1.0)) * 100, 2)
 
 
 def determine_status(score: float) -> str:
     """Determine whether an evaluation passes."""
 
-    if score >= 75:
-        return "PASS"
-
-    return "FAIL"
+    return "PASS" if score >= 75 else "FAIL"
